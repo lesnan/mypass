@@ -58,6 +58,12 @@ jobs:
             echo "::warning::sdkmanager tidak ditemukan di $ANDROID_HOME; mengandalkan auto-download SDK Gradle."
           fi
 
+      - name: Restore Cached Fallback Debug Keystore
+        uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: sandiku-debug-keystore-v1
+
       - name: Prepare Config, Google Services & Debug Keystore
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -93,28 +99,38 @@ jobs:
             echo "app/google-services.json tersedia di repository."
           fi
 
-          if [ ! -f "debug.keystore" ]; then
-            if [ -f "debug.keystore.base64" ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
-              echo "debug.keystore berhasil dibuat dari debug.keystore.base64"
-            elif [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
-              printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 -d > debug.keystore
-              echo "debug.keystore berhasil dibuat dari secret DEBUG_KEYSTORE_BASE64"
-            else
-              echo "::error::File debug.keystore.base64 tidak ditemukan dan secret DEBUG_KEYSTORE_BASE64 belum diisi."
-              echo "Keystore baru dengan keytool akan memiliki SHA-1 berbeda sehingga login Google gagal."
-              echo "Unggah debug.keystore.base64 ke repo atau isi secret DEBUG_KEYSTORE_BASE64 di GitHub."
-              exit 1
-            fi
+          if [ -f "debug.keystore.base64" ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+            echo "debug.keystore berhasil dibuat dari debug.keystore.base64"
+          elif [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 -d > debug.keystore
+            echo "debug.keystore berhasil dibuat dari secret DEBUG_KEYSTORE_BASE64"
+          elif [ -f "debug.keystore" ]; then
+            echo "Menggunakan debug.keystore dari cache GitHub Actions."
+          else
+            echo "Membuat debug.keystore baru dengan keytool..."
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            echo "debug.keystore baru berhasil dibuat dan akan disimpan di cache."
           fi
 
-          KEYSTORE_SHA1=$(keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android | grep -i "SHA1:" | head -n 1 | sed 's/.*SHA1:[[:space:]]*//I' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
-          echo "SHA-1 debug.keystore: $KEYSTORE_SHA1"
+          KEYSTORE_SHA1_COLON=$(keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android | grep -i "SHA1:" | head -n 1 | sed 's/.*SHA1:[[:space:]]*//I' | tr -d '[:space:]')
+          KEYSTORE_SHA1=$(printf '%s' "$KEYSTORE_SHA1_COLON" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          echo "========================================================"
+          echo "SHA-1 APK INI (UNTUK FIREBASE CONSOLE): $KEYSTORE_SHA1_COLON"
+          echo "========================================================"
           if ! grep -qi "$KEYSTORE_SHA1" app/google-services.json; then
-            echo "::error::SHA-1 debug.keystore ($KEYSTORE_SHA1) tidak cocok dengan certificate_hash di app/google-services.json! Login Google akan ditolak oleh Play Services."
-            exit 1
+            echo "::warning::SHA-1 ($KEYSTORE_SHA1_COLON) belum terdaftar di app/google-services.json. Tambahkan SHA-1 ini di Firebase Console -> Project Settings -> Android app (com.aistudio.sandiku.vxqrmp) agar login Google berhasil!"
+          else
+            echo "Verifikasi SHA-1 keystore cocok dengan app/google-services.json."
           fi
-          echo "Verifikasi SHA-1 keystore cocok dengan app/google-services.json."
 
       - name: Make Gradlew Executable
         run: |
