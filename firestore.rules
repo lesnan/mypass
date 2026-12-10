@@ -1,0 +1,84 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCategory(category) {
+      return category in ['Sosial', 'Perbankan', 'Kerja', 'Belanja', 'Lainnya'];
+    }
+
+    function isValidPasswordEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.username is string && data.username.size() >= 1 && data.username.size() <= 120 &&
+             data.password is string && data.password.size() >= 1 && data.password.size() <= 200 &&
+             data.category is string && isValidCategory(data.category) &&
+             data.favorite is bool &&
+             (!('website' in data) || (data.website is string && data.website.size() <= 200)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500));
+    }
+
+    match /users/{userId}/passwords/{passwordId} {
+      allow get: if isOwner(userId) && isValidId(passwordId);
+
+      // User-scoped subcollection isolated by {userId} wildcard
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(passwordId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'username', 'password',
+                         'category', 'favorite', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'username', 'password',
+                         'category', 'website', 'notes', 'favorite',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPasswordEntry(incoming(), userId) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(passwordId) &&
+                       isValidPasswordEntry(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time && (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'username', 'password', 'category',
+                           'website', 'notes', 'favorite', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'favorite', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(passwordId);
+    }
+  }
+}

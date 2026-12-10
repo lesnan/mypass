@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "PasswordEntry": {
+      "title": "PasswordEntry",
+      "description": "A saved account credential stored inside a user's private password vault.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated Google user who owns this entry."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display name of the service or application (1-80 chars)."
+        },
+        "username": {
+          "type": "string",
+          "description": "Account username, email, or phone number (1-120 chars)."
+        },
+        "password": {
+          "type": "string",
+          "description": "Account password (1-200 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Sosial", "Perbankan", "Kerja", "Belanja", "Lainnya"],
+          "description": "Category label for grouping credentials."
+        },
+        "website": {
+          "type": "string",
+          "description": "Optional website URL or app domain (0-200 chars)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional security notes or recovery hints (0-500 chars)."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the entry is pinned as a favorite."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "username",
+        "password",
+        "category",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/passwords/{passwordId}": {
+      "schema": { "$ref": "#/entities/PasswordEntry" },
+      "description": "User-isolated subcollection storing saved passwords for each authenticated user."
+    }
+  }
+}

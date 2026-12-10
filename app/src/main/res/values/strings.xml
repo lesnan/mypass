@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">SandiKu</string>
+
+    <!-- Auth / Login -->
+    <string name="login_tagline">Brankas Kata Sandi Pribadi</string>
+    <string name="login_headline">Amankan Semua Akun Anda dalam Satu Brankas</string>
+    <string name="login_subtitle">Masuk dengan akun Google untuk menyinkronkan kata sandi secara aman dan mengekspor cadangan ke PDF kapan saja.</string>
+    <string name="login_feature_sync">Tersinkronisasi otomatis &amp; terisolasi per akun Google</string>
+    <string name="login_feature_generator">Pembuat kata sandi acak kuat dengan indikator keamanan</string>
+    <string name="login_feature_pdf">Ekspor laporan kata sandi rapi ke file PDF</string>
+    <string name="btn_sign_in_google">Masuk dengan Google</string>
+    <string name="login_loading">Menghubungkan akun…</string>
+    <string name="login_checking_session">Memeriksa sesi masuk…</string>
+    <string name="login_privacy_note">Data Anda hanya dapat diakses oleh akun Google yang Anda gunakan untuk masuk.</string>
+    <string name="error_auth_cancelled">Login dibatalkan. Ketuk tombol di bawah untuk mencoba lagi.</string>
+
+    <!-- Vault Home -->
+    <string name="vault_title">Brankas Sandi</string>
+    <string name="vault_greeting_prefix">Halo,</string>
+    <string name="vault_total_label">Total Akun</string>
+    <string name="vault_favorite_label">Favorit</string>
+    <string name="vault_strong_label">Sandi Kuat</string>
+    <string name="search_placeholder">Cari layanan, email, atau website…</string>
+    <string name="filter_all">Semua</string>
+    <string name="filter_favorites">Favorit</string>
+    <string name="empty_vault_title">Brankas Anda Masih Kosong</string>
+    <string name="empty_vault_subtitle">Simpan akun email, media sosial, atau perbankan Anda. Anda juga dapat mencadangkannya ke PDF kapan saja.</string>
+    <string name="empty_search_title">Tidak Ada Hasil Cocok</string>
+    <string name="empty_search_subtitle">Coba kata kunci lain atau pilih kategori Semua.</string>
+    <string name="action_add_password">Tambah Sandi</string>
+    <string name="action_export_pdf">Simpan PDF</string>
+    <string name="action_sign_out">Keluar</string>
+    <string name="action_retry">Coba Lagi</string>
+
+    <!-- Password Item Actions -->
+    <string name="cd_show_password">Tampilkan kata sandi</string>
+    <string name="cd_hide_password">Sembunyikan kata sandi</string>
+    <string name="cd_copy_username">Salin username</string>
+    <string name="cd_copy_password">Salin kata sandi</string>
+    <string name="cd_favorite">Tandai favorit</string>
+    <string name="cd_edit_entry">Ubah data akun</string>
+    <string name="cd_delete_entry">Hapus data akun</string>
+    <string name="msg_copied_username">Username berhasil disalin</string>
+    <string name="msg_copied_password">Kata sandi berhasil disalin</string>
+
+    <!-- Add / Edit Sheet -->
+    <string name="sheet_add_title">Simpan Kata Sandi Baru</string>
+    <string name="sheet_edit_title">Ubah Data Kata Sandi</string>
+    <string name="label_service_name">Nama Layanan / Aplikasi *</string>
+    <string name="hint_service_name">Contoh: Gmail, BCA Mobile, Instagram</string>
+    <string name="label_username">Username / Email / No. HP *</string>
+    <string name="hint_username">Contoh: nama@email.com</string>
+    <string name="label_password">Kata Sandi *</string>
+    <string name="hint_password">Masukkan atau buat kata sandi kuat</string>
+    <string name="label_category">Kategori</string>
+    <string name="label_website">Website / Link (Opsional)</string>
+    <string name="hint_website">Contoh: https://gmail.com</string>
+    <string name="label_notes">Catatan Tambahan (Opsional)</string>
+    <string name="hint_notes">Contoh: PIN cadangan atau pertanyaan keamanan</string>
+    <string name="btn_generate_password">Buat Sandi Acak</string>
+    <string name="label_password_length">Panjang karakter:</string>
+    <string name="label_include_symbols">Simbol (!@#)</string>
+    <string name="btn_save">Simpan ke Brankas</string>
+    <string name="btn_update">Perbarui Data</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="btn_delete">Hapus</string>
+
+    <!-- Confirmations & PDF Export -->
+    <string name="dialog_delete_title">Hapus Kata Sandi?</string>
+    <string name="dialog_delete_message">Data akun "%1$s" akan dihapus permanen dari brankas Anda.</string>
+    <string name="dialog_signout_title">Keluar dari Akun?</string>
+    <string name="dialog_signout_message">Anda perlu login kembali dengan Google untuk membuka brankas kata sandi Anda.</string>
+    <string name="pdf_sheet_title">Ekspor Data ke PDF</string>
+    <string name="pdf_sheet_subtitle">Buat dokumen PDF berisi daftar akun yang tersimpan untuk cadangan pribadi Anda.</string>
+    <string name="pdf_scope_all">Semua Akun Tersimpan</string>
+    <string name="pdf_scope_filtered">Sesuai Filter Saat Ini</string>
+    <string name="pdf_mask_toggle_title">Sensor Sebagian Kata Sandi</string>
+    <string name="pdf_mask_toggle_desc">Menampilkan awal &amp; akhir sandi saja (mis. ab••••9z) untuk keamanan cetak.</string>
+    <string name="btn_save_pdf_device">Simpan ke Perangkat (PDF)</string>
+    <string name="btn_share_pdf">Bagikan / Buka PDF</string>
+    <string name="msg_pdf_saved">File PDF berhasil disimpan (%1$d akun)</string>
+    <string name="msg_pdf_failed">Gagal membuat PDF: %1$s</string>
+    <string name="msg_pdf_empty">Belum ada data kata sandi untuk diekspor ke PDF.</string>
+</resources>
