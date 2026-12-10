@@ -310,9 +310,13 @@ fun AuthScreen(
                                 errorMessage = msg
                             },
                             scope = scope,
-                            onAuthCancelled = {
+                            onAuthCancelled = { detail ->
                                 isSigningIn = false
-                                errorMessage = cancelledMessage
+                                errorMessage = if (!detail.isNullOrBlank()) {
+                                    "$cancelledMessage\n($detail)"
+                                } else {
+                                    cancelledMessage
+                                }
                             }
                         )
                     },
