@@ -35,15 +35,17 @@ jobs:
           fi
           if [ -n "$SDKMANAGER_BIN" ]; then
             yes | "$SDKMANAGER_BIN" --licenses > /dev/null 2>&1 || true
-            "$SDKMANAGER_BIN" --install "platforms;android-36.1" "platform-tools" "build-tools;36.0.0" || true
+            "$SDKMANAGER_BIN" "platforms;android-36.1" "platform-tools" "build-tools;36.0.0" || true
           fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
       - name: Prepare build files and debug keystore
         run: |
-          [ -f .env ] || [ -f .env.example ] || touch .env
+          [ -f .env.example ] || touch .env.example
           if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
           elif [ ! -f debug.keystore ]; then
@@ -60,10 +62,24 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8"
+          set -o pipefail
+          GRADLE_FLAGS="--no-daemon --stacktrace --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2560m"
+          if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            chmod +x gradlew
+            ./gradlew :app:assembleDebug $GRADLE_FLAGS 2>&1 | tee build.log
+          else
+            gradle :app:assembleDebug $GRADLE_FLAGS 2>&1 | tee build.log
+          fi
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/SandiKu.apk
+
+      - name: Show build failure summary
+        if: failure()
+        run: |
+          echo "### Build Error Log" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 60 build.log >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
