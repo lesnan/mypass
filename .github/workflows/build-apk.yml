@@ -58,9 +58,11 @@ jobs:
           echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
 
           yes | "$SDKMANAGER_BIN" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER_BIN" --sdk_root="$SDK_DIR" "cmdline-tools;latest" "platform-tools" "build-tools;36.0.0" 2>&1 | tee sdk_setup.log || true
+          "$SDKMANAGER_BIN" --sdk_root="$SDK_DIR" "cmdline-tools;latest" "platform-tools" "build-tools;36.0.0" > sdk_setup.log 2>&1 || true
           UPDATED_SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -maxdepth 3 -name sdkmanager -type f 2>/dev/null | head -n 1 || echo "$SDKMANAGER_BIN")"
-          "$UPDATED_SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-36.1" 2>&1 | tee -a sdk_setup.log || true
+          "$UPDATED_SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-36.1" >> sdk_setup.log 2>&1 || true
+          echo "Installed platforms:" >> sdk_setup.log
+          ls -la "$SDK_DIR/platforms" >> sdk_setup.log 2>&1 || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -87,7 +89,7 @@ jobs:
       - name: Build Debug APK
         run: |
           set -o pipefail
-          GRADLE_FLAGS="--no-daemon --stacktrace --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2560m"
+          GRADLE_FLAGS="--no-daemon --no-build-cache --console=plain --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2560m"
           if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
             chmod +x gradlew
             ./gradlew :app:assembleDebug $GRADLE_FLAGS 2>&1 | tee build.log
@@ -103,13 +105,15 @@ jobs:
           if [ -f sdk_setup.log ]; then
             echo "### SDK Setup Log" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 40 sdk_setup.log >> "$GITHUB_STEP_SUMMARY"
+            tail -n 30 sdk_setup.log >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ -f build.log ]; then
-            echo "### Build Error Log" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Build Error Details" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 80 build.log >> "$GITHUB_STEP_SUMMARY"
+            grep -n -C 8 -E "FAILURE:|What went wrong:|Execution failed|Caused by:|e:|ERROR:" build.log | head -n 60 >> "$GITHUB_STEP_SUMMARY" || true
+            echo "---" >> "$GITHUB_STEP_SUMMARY"
+            tail -n 40 build.log >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
 
